@@ -24,8 +24,14 @@ add_library(reliability
     reliability/delivery_log.cpp)
 target_include_directories(reliability PUBLIC ${CMAKE_SOURCE_DIR})
 
+find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
+add_library(game_security SHARED security/game_security.cpp)
+target_compile_definitions(game_security PRIVATE GAME_SECURITY_BUILD)
+target_include_directories(game_security PUBLIC ${CMAKE_SOURCE_DIR})
+target_link_libraries(game_security PRIVATE OpenSSL::Crypto)
+
 add_executable(server server/main.cpp)
-target_link_libraries(server PRIVATE protocol transport reliability)
+target_link_libraries(server PRIVATE protocol transport reliability game_security)
 
 add_executable(client client/main.cpp)
 target_link_libraries(client PRIVATE protocol telemetry transport)
@@ -58,3 +64,11 @@ enable_testing()
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 catch_discover_tests(tests)
+
+# Проверка C ABI подключается после добавления скрипта тестировщиком.
+if (EXISTS "${CMAKE_SOURCE_DIR}/tests/security_smoke.py")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME security_smoke
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/security_smoke.py
+                --dll $<TARGET_FILE:game_security>)
+endif()

@@ -9,6 +9,7 @@ Makefile
 
 # Common out-of-source build directories
 build/
+/build-*/
 cmake-build-*/
 
 # Generated testing and packaging files
