@@ -7,9 +7,23 @@ compile_commands.json
 CTestTestfile.cmake
 Makefile
 
-# Common out-of-source build directories
-build/
-/build-*/
+# CMake/MSVC: keep runnable builds, ignore generated projects and intermediates.
+# Rules cover build/ and build-secure/ without hiding source or Unity plug-in files.
+/build*/**
+!/build*/Debug/
+!/build*/Release/
+!/build*/RelWithDebInfo/
+!/build*/MinSizeRel/
+!/build*/Debug/*.exe
+!/build*/Debug/*.dll
+!/build*/Release/*.exe
+!/build*/Release/*.dll
+!/build*/RelWithDebInfo/*.exe
+!/build*/RelWithDebInfo/*.dll
+!/build*/MinSizeRel/*.exe
+!/build*/MinSizeRel/*.dll
+
+# Other temporary CMake build directories
 cmake-build-*/
 
 # Generated testing and packaging files
