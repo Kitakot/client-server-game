@@ -3,7 +3,7 @@
 #include "transport/clock.hpp"
 #include "transport/udp_socket.hpp"
 #include "server/prediction_match.hpp"
-#include "server/prediction_lab.hpp"
+#include "security/secure_udp_socket.hpp"
 
 #include <array>
 #include <algorithm>
@@ -11,7 +11,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
-#include <memory>
+#include <exception>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -32,8 +32,14 @@ std::uint64_t ClientKey(const Endpoint& endpoint) {
     return (static_cast<std::uint64_t>(endpoint.address) << 16) | endpoint.port;
 }
 
-int main(int argc, char** argv) {
-    UdpSocket socket;
+int main(int argc, char** argv) try {
+    // В защищённой сборке не запускаем открытый канал опыта ПР5.
+    if (argc != 1) {
+        std::cerr << "Secure server: no replication/plaintext arguments allowed\n";
+        return 1;
+    }
+
+    SecureUdpSocket socket;
     if (!socket.IsOpen()) {
         std::cerr << "Failed to create socket\n";
         return 1;
@@ -100,30 +106,7 @@ int main(int argc, char** argv) {
         }
     };
 
-    std::unique_ptr<ReplicationLab> replicationLab;
-
-    if (argc > 1) {
-        if (argc != 4 || std::string(argv[1]) != "--replication") {
-            std::cerr
-                << "Usage: server "
-                << "[--repliation baseline|quantized|dirty|optimized output.csv]\n";
-            return 1;
-        }
-
-        try {
-            replicationLab = std::make_unique<ReplicationLab>(
-                argv[2], argv[3]);
-        } catch (const std::exception& error) {
-            std::cerr << "Failed to start replication lab: " << error.what() << "\n";
-            return 1;
-        }
-    }
-
     while (true) {
-        if (replicationLab) {
-            replicationLab->Tick();
-        }
-
         const uint64_t nowUs = NowUs();
 
         if (nowUs >= nextSnapshotUs) {
@@ -143,6 +126,7 @@ int main(int argc, char** argv) {
         // Метка снимается сразу после приёма, до разбора пакета.
         const uint64_t receivedAtUs = NowUs();
 
+        // Защищённый контейнер уже проверен и расшифрован адаптером.
         // Сначала проверяется заголовок, затем в ветке по типу — payload.
         auto parsed = parsePacket(buffer, *received);
         if (auto* error = std::get_if<ParseError>(&parsed)) {
@@ -356,4 +340,7 @@ int main(int argc, char** argv) {
         // приказа подтверждает ACK, а это игровой результат.
         socket.SendTo(client, serializeTextResponse(packet.header.type, sequence, response));
     }
+} catch (const std::exception& error) {
+    std::cerr << "Server failed: " << error.what() << '\n';
+    return 1;
 }
