@@ -1,0 +1,27 @@
+#include "server/pr7_room.hpp"
+#include <iostream>
+#include <stdexcept>
+void Check(bool ok,const char* name){if(!ok)throw std::runtime_error(name);}
+int main() try {
+    Pr7Room r;
+    Check(r.Join(10)==0 && r.Join(20)==1,"two slots");
+    Check(r.Join(10)==0 && r.Count()==2,"join idempotent");
+    Check(r.Join(30)==-1,"full");
+    prediction::Input step{1,1,prediction::Action::Step,1,0};
+    Check(!r.Input(99,step),"unknown peer");
+    Check(r.Input(10,step) && r.World().units[0].x==1 && r.World().units[0].ap==2,"authoritative step");
+    Check(!r.Input(10,step) && r.World().units[0].ap==2,"duplicate input");
+    prediction::Input blocked{2,1,prediction::Action::Step,1,0};
+    Check(r.Input(10,blocked) && r.Result(0)==prediction::Result::Blocked,"obstacle rejection");
+    Check(r.World().units[0].x==1 && r.Processed(0)==2,"rejected still acknowledged");
+    Check(r.Leave(10) && r.Find(10)==-1 && r.Count()==1,"free departed slot");
+    Check(r.World().activePlayer==1 && r.World().turn==2,"turn handed to survivor");
+    Check(r.Join(30)==0 && r.Processed(0)==0,"replacement resets sequence");
+    prediction::Input wrong{1,2,prediction::Action::Step,1,0};
+    Check(r.Input(30,wrong) && r.Result(0)==prediction::Result::WrongTurn,"new player cannot steal turn");
+    Check(!r.Leave(99),"unknown leave harmless");
+    r.Leave(20);r.Leave(30);
+    Check(r.Count()==0 && r.World().turn==1 && r.World().units[0].x==0,"empty room resets");
+    Check(r.Join(40)==0 && r.Input(40,step),"new match input 1 accepted");
+    std::cout<<"PASS pr7_room\n";return 0;
+} catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<'\n';return 1;}
