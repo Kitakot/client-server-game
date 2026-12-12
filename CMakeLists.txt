@@ -33,6 +33,8 @@ target_link_libraries(client PRIVATE protocol telemetry transport)
 add_executable(reliable_client client/reliable_client.cpp)
 target_link_libraries(reliable_client PRIVATE protocol reliability transport)
 
+include(CTest)
+if(BUILD_TESTING)
 include(FetchContent)
 FetchContent_Declare(
     Catch2
@@ -60,3 +62,9 @@ enable_testing()
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 catch_discover_tests(tests)
+endif()
+
+option(PR7 "Build dedicated server for practice 7" OFF)
+if(PR7)
+    include(deploy/pr7.cmake)
+endif()
