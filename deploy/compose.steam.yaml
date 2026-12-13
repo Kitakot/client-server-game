@@ -1,0 +1,15 @@
+services:
+  game:
+    build:
+      args:
+        PR7_WITH_STEAM: "ON"
+    command: ["steam"]
+    environment:
+      SteamAppId: ${APP_ID:?Set the approved App ID}
+      SteamGameId: ${APP_ID:?Set the approved App ID}
+      STEAM_PRODUCT: ${STEAM_PRODUCT:-client-server-game}
+      STEAM_MOD_DIR: ${STEAM_MOD_DIR:-client-server-game}
+    ports:
+      - "27016:27016/udp"
+    volumes:
+      - ../third_party/steam-runtime/linux64:/home/game/.steam/sdk64:ro

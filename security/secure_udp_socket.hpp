@@ -85,6 +85,14 @@ class SecureUdpSocket {
     }
 
 public:
+<<<<<<< HEAD
+=======
+    // Удаляем криптосессию вместе с игровым endpoint: повторный вход создаёт новые ключи.
+    void ForgetPeer(const Endpoint& endpoint) {
+        peers.erase(Key(endpoint));
+    }
+
+>>>>>>> 49e4bbe2bca833baea09263bbf6d25c48ff6af94
     SecureUdpSocket() {
         const char* path =
             std::getenv("GAME_SERVER_KEY");
@@ -273,4 +281,8 @@ public:
 
         return static_cast<size_t>(size);
     }
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 49e4bbe2bca833baea09263bbf6d25c48ff6af94

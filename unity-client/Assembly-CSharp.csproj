@@ -51,7 +51,9 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\PredictionLab.cs" />
     <Compile Include="Assets\Scripts\PredictionClient.cs" />
+    <Compile Include="Assets\Scripts\Pr7\Pr7SteamService.cs" />
     <Compile Include="Assets\Scripts\Security\SecureUdpClient.cs" />
+    <Compile Include="Assets\Scripts\Pr7\Pr7Client.cs" />
     <Compile Include="Assets\Tests\EditMode\ReplicationCodecTests.cs" />
     <Compile Include="Assets\Scripts\StrategyRules.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Readme.cs" />

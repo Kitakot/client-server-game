@@ -42,3 +42,12 @@ unity-client/Builds/
 
 # Server log files
 server.log
+
+# Dedicated server: generated files and local licensed dependencies/secrets.
+/build-pr7*/
+/third_party/steamworks/
+/third_party/steam-runtime/
+/deploy/.env
+/deploy/secrets/
+/artifacts/
+**/__pycache__/

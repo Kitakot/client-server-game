@@ -1,0 +1,19 @@
+{
+  "image": "strategy-server:pr7-ip",
+  "image_id": "sha256:67e470da1ce02a1e0a6bcbd639133302bc306aeaac45874a4e92e4722f1924a8",
+  "uid": "10001",
+  "dependencies": "linux-vdso.so.1 (0x00007ffdf9f11000)\n\tlibgame_security.so => /app/libgame_security.so (0x00007e05c58cc000)\n\tlibpr7_steam.so => /app/libpr7_steam.so (0x00007e05c58c7000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007e05c56ab000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007e05c568b000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e05c54a9000)\n\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007e05c501d000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007e05c4f3d000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007e05c58e5000)",
+  "integration": "PASS: encrypted UDP, two clients, validation, dedup, full, leave, rejoin, timeout, reset",
+  "restart_count": 1,
+  "after_restart": "PASS: encrypted UDP, two clients, validation, dedup, full, leave, rejoin, timeout, reset",
+  "exit_code": 0,
+  "server_log": "[READY] map=Grid6x6 profile=ip\n[JOIN] peer=1099808147564 player=0\n[JOIN] peer=1099808164039 player=1\n[INPUT] peer=1099808147564 id=1 result=0\n[INPUT] peer=1099808147564 id=2 result=6\n[LEAVE] peer=1099808147564 remaining=1\n[JOIN] peer=1099808156685 player=0\n[INPUT] peer=1099808156685 id=1 result=1\n[INPUT] peer=1099808164039 id=1 result=0\n[INPUT] peer=1099808156685 id=2 result=0\n[LEAVE] peer=1099808164039 remaining=1\n[JOIN] peer=1099808146008 player=1\n[LEAVE] peer=1099808146008 remaining=1\n[LEAVE] peer=1099808156685 remaining=0\n[JOIN] peer=1099808168713 player=0\n[READY] map=Grid6x6 profile=ip\n[JOIN] peer=1099808163330 player=0\n[JOIN] peer=1099808168086 player=1\n[INPUT] peer=1099808163330 id=1 result=0\n[INPUT] peer=1099808163330 id=2 result=6\n[LEAVE] peer=1099808163330 remaining=1\n[JOIN] peer=1099808153456 player=0\n[INPUT] peer=1099808153456 id=1 result=1\n[INPUT] peer=1099808168086 id=1 result=0\n[INPUT] peer=1099808153456 id=2 result=0\n[LEAVE] peer=1099808168086 remaining=1\n[JOIN] peer=1099808162592 player=1\n[LEAVE] peer=1099808162592 remaining=1\n[LEAVE] peer=1099808153456 remaining=0\n[JOIN] peer=1099808170464 player=0\n[STOP] closing session and transports",
+  "status": "PASS",
+  "date": "2026-12-12",
+  "scope": "Local Windows host and Docker Linux runtime; not external VM or Steam",
+  "source_base_commit": "a1e1fbfe778cfb8544c6f9260285c983d2a92a11",
+  "source_worktree": "Uncommitted server implementation",
+  "windows_ctest": "66/66 passed; extended solo turn test passed after rebuild",
+  "linux_ctest": "66/66 passed during Docker build",
+  "steam_sdk": "Unavailable; real backend not built or published"
+}

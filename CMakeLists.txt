@@ -39,6 +39,8 @@ target_link_libraries(client PRIVATE protocol telemetry transport)
 add_executable(reliable_client client/reliable_client.cpp)
 target_link_libraries(reliable_client PRIVATE protocol reliability transport)
 
+include(CTest)
+if(BUILD_TESTING)
 include(FetchContent)
 FetchContent_Declare(
     Catch2
@@ -56,7 +58,9 @@ add_executable(tests
     tests/test_dedup_window.cpp
     tests/test_delivery_log.cpp
     tests/test_order_book.cpp
-    tests/test_prediction.cpp)
+    tests/test_prediction.cpp
+    tests/test_replication_lab.cpp
+    )
 target_link_libraries(tests PRIVATE protocol telemetry reliability Catch2::Catch2WithMain)
 
 enable_testing()
@@ -64,6 +68,7 @@ enable_testing()
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 catch_discover_tests(tests)
+<<<<<<< HEAD
 
 # Проверка C ABI подключается после добавления скрипта тестировщиком.
 if (EXISTS "${CMAKE_SOURCE_DIR}/tests/security_smoke.py")
@@ -71,4 +76,11 @@ if (EXISTS "${CMAKE_SOURCE_DIR}/tests/security_smoke.py")
     add_test(NAME security_smoke
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/security_smoke.py
                 --dll $<TARGET_FILE:game_security>)
+=======
+endif()
+
+option(PR7 "Build dedicated server for practice 7" OFF)
+if(PR7)
+    include(deploy/pr7.cmake)
+>>>>>>> 49e4bbe2bca833baea09263bbf6d25c48ff6af94
 endif()

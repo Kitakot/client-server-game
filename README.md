@@ -1,5 +1,9 @@
 # client-server-game
 
+ПР7: [сборка и развёртывание dedicated-сервера](docs/Deployment.md),
+[Steam backend и клиентский C ABI](docs/Steam_Sessions.md),
+[результаты серверных проверок](docs/pr7/server-validation.json).
+
 Клиент-серверное приложение для игры в жанре пошаговой 4X стратегии, вдохновлённое Civilization.
 
 ## Фичи взаимодействия между клиентами и сервером
