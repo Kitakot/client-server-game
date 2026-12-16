@@ -15,6 +15,10 @@ void p7_pump() {}
 int p7_state() { return 5; }
 int p7_error(char* out, int cap) { return Error(out, cap); }
 int p7_search() { return -1; }
+int p7_search_lan() { return -1; }
+int p7_search_favorites() { return -1; }
+int p7_search_summary(char* out, int cap) { return Error(out, cap); }
+int p7_search_log(char*, int) { return 0; }
 int p7_count() { return 0; }
 int p7_row(int, char*, int) { return -1; }
 int p7_join(int) { return -1; }

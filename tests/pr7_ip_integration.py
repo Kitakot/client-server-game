@@ -1,6 +1,8 @@
 """Real loopback UDP test against pr7_server, using the PR6 C ABI."""
 import argparse
+from collections import deque
 import ctypes as C
+import json
 import os
 from pathlib import Path
 import socket
@@ -16,6 +18,7 @@ def main():
     p.add_argument('--external', action='store_true')
     p.add_argument('--pin-file', type=Path)
     p.add_argument('--host', default='127.0.0.1')
+    p.add_argument('--strategy', action='store_true')
     p.add_argument('--crypto', type=Path, required=True)
     a = p.parse_args()
     if a.external and not a.pin_file:
@@ -54,6 +57,7 @@ def main():
             self.sock.bind(('127.0.0.1', 0)); self.sock.setblocking(False)
             self.target = (socket.gethostbyname(a.host), 54000)
             self.snapshot = None; self.retry_at = 0
+            self.replies = deque(maxlen=64)
             clients.append(self)
         def pump(self):
             out = (C.c_ubyte * 1069)()
@@ -81,6 +85,9 @@ def main():
                     snap = struct.unpack('!IBIBiB8i', plain[8:])
                     if self.snapshot is None or snap[0] > self.snapshot[0]:
                         self.snapshot = snap
+                if action.value == 2 and plain.startswith(b'{'):
+                    check(len(plain) <= 1024, 'strategy packet size')
+                    self.replies.append(json.loads(plain))
         def send(self, plain):
             out = (C.c_ubyte * 1069)()
             n = lib.sg_seal(self.ctx, buf(plain), len(plain), out, len(out))
@@ -122,6 +129,10 @@ def main():
         try:
             time.sleep(0.3)
             check(process is None or process.poll() is None, 'server failed to start (port 54000 in use?)')
+            if a.strategy:
+                from pr7_strategy_scenario import run
+                run(Client, wait, lambda c: bool(lib.sg_ready(c.ctx)))
+                return
             first, second = Client(), Client()
             join(first); join(second)
             check(first.snapshot[1] == 0 and second.snapshot[1] == 1, 'two players')

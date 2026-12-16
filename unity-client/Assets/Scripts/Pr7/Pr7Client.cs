@@ -25,7 +25,7 @@ public sealed class Pr7Client:MonoBehaviour
     void Awake(){Application.runInBackground=true;}
     void Start()
     {
-        if(steamProfile)try{steam=new Pr7SteamService(projectTag,buildId);}catch(Exception e){status="Error: "+e.Message;}
+        if(steamProfile)try{steam=new Pr7SteamService(projectTag,buildId,line=>Debug.Log(line));}catch(Exception e){status="Error: "+e.Message;Debug.LogException(e);}
     }
     void ResetGame()
     {
@@ -110,7 +110,9 @@ public sealed class Pr7Client:MonoBehaviour
                 int state=steam.State;
                 GUILayout.Label(state==1?"Searching":state==2?"ResultsReady":"Idle");
                 GUI.enabled=state!=1 && state!=3;
-                if(GUILayout.Button("Find Steam sessions"))Click(()=>steam.Search());
+                if(GUILayout.Button("Find favorite sessions"))Click(()=>steam.SearchFavorites());
+                if(GUILayout.Button("Find LAN sessions"))Click(()=>steam.SearchLan());
+                if(GUILayout.Button("Find Internet sessions"))Click(()=>steam.Search());
                 GUI.enabled=true;
                 if(state==2) {
                     if(steam.Count==0)GUILayout.Label("No compatible sessions found");
@@ -120,6 +122,7 @@ public sealed class Pr7Client:MonoBehaviour
                         if(GUILayout.Button("Join "+row[1]))Click(()=>BeginJoin(selected));
                     }
                 }
+                GUILayout.Label(steam.SearchDiagnostics);
             } else if(!steamProfile && GUILayout.Button("Connect diagnostic IP"))Click(()=>BeginJoin());
         }
         if(joining || inGame || (steam!=null && steam.State==1))

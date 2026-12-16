@@ -1,8 +1,10 @@
 find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
+if(NOT TARGET game_security)
 add_library(game_security SHARED security/game_security.cpp)
 target_compile_definitions(game_security PRIVATE GAME_SECURITY_BUILD)
 target_include_directories(game_security PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(game_security PRIVATE OpenSSL::Crypto)
+endif()
 
 option(PR7_WITH_STEAM "Build real Steamworks backend (requires licensed SDK)" OFF)
 set(STEAM_SDK_ROOT "" CACHE PATH "Steamworks SDK directory")
@@ -28,7 +30,10 @@ else()
 endif()
 target_compile_definitions(pr7_steam PRIVATE PR7_BUILD)
 target_include_directories(pr7_steam PUBLIC ${PROJECT_SOURCE_DIR})
+add_library(strategy_match STATIC server/strategy_match.cpp server/strategy_lobbies.cpp)
+target_link_libraries(strategy_match PUBLIC protocol)
 add_executable(pr7_server server/pr7_main.cpp)
+target_link_libraries(pr7_server PRIVATE strategy_match)
 target_link_libraries(pr7_server PRIVATE protocol transport game_security pr7_steam)
 if(UNIX)
     set_target_properties(pr7_server pr7_steam game_security PROPERTIES
@@ -57,11 +62,20 @@ if(BUILD_TESTING)
     add_executable(pr7_room_tests tests/pr7_room_tests.cpp)
     target_link_libraries(pr7_room_tests PRIVATE protocol)
     add_test(NAME pr7_room COMMAND pr7_room_tests)
+    add_executable(pr7_strategy_rules tests/pr7_strategy_rules.cpp)
+    target_link_libraries(pr7_strategy_rules PRIVATE strategy_match Catch2::Catch2WithMain)
+    add_test(NAME pr7_strategy_rules COMMAND pr7_strategy_rules)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
-    add_test(NAME security_smoke COMMAND ${Python3_EXECUTABLE}
-        ${PROJECT_SOURCE_DIR}/tests/security_smoke.py --dll $<TARGET_FILE:game_security>)
+    if(NOT TEST security_smoke)
+        add_test(NAME security_smoke COMMAND ${Python3_EXECUTABLE}
+            ${PROJECT_SOURCE_DIR}/tests/security_smoke.py --dll $<TARGET_FILE:game_security>)
+    endif()
     add_test(NAME pr7_ip_integration COMMAND ${Python3_EXECUTABLE}
         ${PROJECT_SOURCE_DIR}/tests/pr7_ip_integration.py --server $<TARGET_FILE:pr7_server>
         --crypto $<TARGET_FILE:game_security>)
     set_tests_properties(pr7_ip_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 35)
+    add_test(NAME pr7_strategy_integration COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/tests/pr7_ip_integration.py --strategy --server $<TARGET_FILE:pr7_server>
+        --crypto $<TARGET_FILE:game_security>)
+    set_tests_properties(pr7_strategy_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 35)
 endif()
