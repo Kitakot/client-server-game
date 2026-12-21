@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14",
+  "scope": "Local Docker Desktop Linux/amd64; not the user's VirtualBox VM or two Unity clients",
+  "source_base_commit": "a9ae8f90a242ef6cec828331bab693fee693de06",
+  "source_worktree": "Uncommitted diagnostics, LAN search and Steam startup fixes",
+  "image": "strategy-server:pr7-steam-diagnostics",
+  "image_reference_from_container": "sha256:125a785ad3efce8acf55e41562604c2065873148a697294d494d9e91e9166553",
+  "app_id": 480,
+  "product": "SteamworksExample",
+  "mod_dir": "spacewar",
+  "windows_ctest": "66/66 passed",
+  "linux_ctest": "66/66 passed in image build",
+  "reproduction": "Before the flush fix, login callback, listen socket creation and advertisement completed, but PUBLISHED appeared in Docker logs only at SIGTERM.",
+  "fix": "Disable stdout buffering in dedicated main, explicitly flush PUBLISHED/ROUTE, and use the SDK gameserver NetworkingUtils accessor.",
+  "login_callback_observed": true,
+  "published_observed_while_container_running": true,
+  "ready_utc": "2026-12-14T02:16:53.641805442Z",
+  "published_utc": "2026-12-14T02:16:55.443860905Z",
+  "user": "10001:10001",
+  "read_only_rootfs": true,
+  "graceful_stop_exit_code": 0,
+  "relay": "Not verified. Local test logged SDR HTTP 504/config and relay reachability warnings; successful registration does not prove a working game connection or relay route.",
+  "artifacts": [
+    "artifacts/pr7-steam-before-flush.log",
+    "artifacts/pr7-steam-after-flush.log",
+    "artifacts/pr7-steam-startup-ctest.log",
+    "artifacts/pr7-steam-diagnostics.tar"
+  ]
+}

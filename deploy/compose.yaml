@@ -1,0 +1,35 @@
+services:
+  game:
+    image: strategy-server:pr7
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-debian:12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e}
+        PR7_WITH_STEAM: ${PR7_WITH_STEAM:-OFF}
+        SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
+    command: ["${PROFILE:-ip}"]
+    environment:
+      GAME_SERVER_KEY: /run/secrets/server.key
+      PROJECT_TAG: ${PROJECT_TAG:-team07}
+      BUILD_ID: ${BUILD_ID:-pr7-v1}
+      SteamAppId: ${APP_ID:-0}
+      SteamGameId: ${APP_ID:-0}
+      STEAM_GSLT: ${STEAM_GSLT:-}
+      PR7_ENABLE_CRASH_TEST: ${PR7_ENABLE_CRASH_TEST:-0}
+    ports:
+      - "54000:54000/udp"
+    volumes:
+      - ./secrets/server.key:/run/secrets/server.key:ro
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

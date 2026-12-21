@@ -1,0 +1,33 @@
+.strategy {
+    flex-grow: 1;
+    background-color: #edf0e8;
+    color: #23382c;
+    padding: 12px;
+    font-size: 15px;
+}
+.content { flex-grow: 1; }
+.heading {
+    -unity-font-style: bold;
+    font-size: 18px;
+    margin-right: 12px;
+    margin-bottom: 6px;
+}
+.status {
+    flex-shrink: 1;
+    white-space: normal;
+    color: #395c4a;
+}
+.row { flex-direction: row; flex-wrap: wrap; }
+.columns { align-items: flex-start; }
+.card {
+    background-color: #fbfcf8;
+    padding: 10px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+.map-card { flex-shrink: 0; width: 524px; }
+.board-image { width: 504px; height: 504px; flex-shrink: 0; }
+.sidebar { flex-grow: 1; min-width: 350px; max-width: 560px; }
+.wrap { white-space: normal; }
+.field { min-width: 180px; flex-grow: 1; margin-right: 8px; }

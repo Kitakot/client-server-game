@@ -36,7 +36,7 @@ PluginImporter:
     Win:
       enabled: 1
       settings:
-        CPU: x86
+        CPU: None
     Win64:
       enabled: 1
       settings:

@@ -1,0 +1,12 @@
+.git
+build*
+cmake-build-*
+output
+artifacts
+unity-client
+docs
+*.log
+**/__pycache__
+deploy/.env
+deploy/secrets
+third_party/steam-runtime
